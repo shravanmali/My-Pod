@@ -17,7 +17,7 @@ clk = Pin(4, Pin.IN, Pin.PULL_UP)
 dt = Pin(5, Pin.IN, Pin.PULL_UP)
 sw = Pin(6, Pin.IN, Pin.PULL_UP)
 buzzer = PWM(Pin(7), freq=2000, duty=0)
-
+motor = Pin(8 ,Pin.OUT , value=0)
 Pin(2 , Pin.IN , Pin.PULL_DOWN)
 ldr = ADC(Pin(1))
 ldr.atten(ADC.ATTN_11DB)
@@ -43,10 +43,15 @@ TRACKS = [
 ]
 
 def tick(freq=2200 , ms=8):
+    if haptics:
+        motor.value(1)
     buzzer.freq(freq)
     buzzer.duty(128)
     time.sleep_ms(ms)
     buzzer.duty(0)
+    if haptics:
+        time.sleep_ms(25)
+        motor.value(0)
 
 def draw_circle(fb, cx, cy, r, col, fill=False):
     if fill:
