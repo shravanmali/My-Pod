@@ -1,4 +1,5 @@
-from machine import Pin ,SPI
+from machine import Pin , SPI , PWM  
+
 import framebuf
 import time
 
@@ -17,7 +18,7 @@ class ST7789(framebuf.FrameBuffer) :
         self.dc = Pin(9, Pin.OUT, value=0)
         self.cs = Pin(10, Pin.OUT, value=1)
         self.rst = Pin(14, Pin.OUT, value=1)
-        self.bl = Pin(13, Pin.OUT, value=1)
+        self.bl = PWM (Pin(13), freq = 1000 , duty = 1023)
         self.init_display()
 
     def cmd(self, c, data=None):
@@ -54,3 +55,10 @@ class ST7789(framebuf.FrameBuffer) :
         self.dc(1)
         self.spi.write(self.buf)
         self.cs(1)
+
+    def set_brightness(self ,percent):
+        if percent < 5:
+            percent = 5
+        if percent > 100 :
+            percent = 100
+        self.bl.duty(int(percent * 1023 / 100))

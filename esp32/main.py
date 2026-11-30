@@ -1,5 +1,5 @@
 import random
-from machine import Pin, PWM
+from machine import Pin, PWM ,ADC
 import math
 import time
 from st7789_fb import ST7789 , rgb565
@@ -17,6 +17,12 @@ clk = Pin(4, Pin.IN, Pin.PULL_UP)
 dt = Pin(5, Pin.IN, Pin.PULL_UP)
 sw = Pin(6, Pin.IN, Pin.PULL_UP)
 buzzer = PWM(Pin(7), freq=2000, duty=0)
+
+Pin(2 , Pin.IN , Pin.PULL_DOWN)
+ldr = ADC(Pin(1))
+ldr.atten(ADC.ATTN_11DB)
+last_ldr_ms = 0
+smooth_bright = 80
 
 HUB_ITEMS = [
     ("MUSIC", "M"),
@@ -71,6 +77,7 @@ set_idx = 0
 auto_bright = True
 haptics = True
 eq_idx = 0
+manual_bright = 80
 screen = "HOME"
 hub_idx = 0
 song_idx = 0
@@ -116,13 +123,32 @@ def draw_bt():
     draw_list("BLUETOOTH",rows , bt_idx)
 
 def draw_settings():
+    b_val = "Auto (LDR)" if auto_bright else str(manual_bright) + "%"
     rows = [
         ("< Back","Return Home"),
         ("Auto Bright","ON (LDR)" if auto_bright else "OFF"),
+        ("Brightness", b_val),
         ("Haptics","ON" if haptics else "OFF"),
         ("EQ preset",EQ_LIST[eq_idx]),
         ]
     draw_list("SETTINGS",rows,set_idx)
+
+def draw_bright():
+    lcd.fill(BG)
+    lcd.hline(0 ,22 ,240 ,TRACK)
+    lcd.text("Brightness",80 , 40 ,AMBER)
+    pct = str(manual_bright) + "%"
+    lcd.text(pct , 120 - len(pct) * 4, 95 , WHITE )
+    draw_circle(lcd , 34 , 140 , 12 , TRACK , True)
+    draw_circle(lcd , 206 , 140 , 12, TRACK , True)
+    lcd.fill_rect(34 , 128 , 172 ,25 , TRACK)
+    fill_w = int(172 * manual_bright / 100)
+    if fill_w > 0:
+        draw_circle(lcd , 34 , 140 ,12 , AMBER , True)
+        lcd.fill_rect(34 , 128 , fill_w , 25, AMBER )
+        draw_circle(lcd , 34 + fill_w , 140 , 12, AMBER , True)
+    lcd.text("[CLICK: DONE]",68 ,220, MUTED)
+    lcd.show()
 
 def draw_files():
     draw_list("FILES (SD)" , FILE_LIST , file_idx)
@@ -208,7 +234,7 @@ while True:
             bt_idx = max(0 ,min(len(BT_LIST) - 1,bt_idx + step))
             draw_bt()
         elif screen == "SETTINGS":
-            set_idx = max(0, min (3, set_idx + step))
+            set_idx = max(0, min (4, set_idx + step))
             draw_settings()
         elif screen == "FILES":
             file_idx = max(0 , min(len(FILE_LIST) - 1 , file_idx + step))
@@ -216,6 +242,10 @@ while True:
         elif screen == "NOW":
             vol = max(0 , min (100 , vol + step * 5))
             draw_now_playing()
+        elif screen == "BRIGHT":
+            manual_bright = max(5 , min(100 ,manual_bright + step * 5))
+            lcd.set_brightness(manual_bright)
+            draw_bright()
     last_clk = c
 
 
@@ -278,9 +308,13 @@ while True:
                 auto_bright = not auto_bright
                 draw_settings()
             elif set_idx == 2:
+                if not auto_bright:
+                    screen = "BRIGHT"
+                    draw_bright()
+            elif set_idx == 3:
                 haptics = not haptics
                 draw_settings()
-            elif set_idx == 3:
+            elif set_idx == 4:
                 eq_idx = (eq_idx + 1) % len(EQ_LIST)
                 draw_settings()
         elif screen == "FILES":
@@ -288,13 +322,30 @@ while True:
                 screen = "HOME"
                 draw_home()
             else:
-                song_idx =0
+                song_idx = 0
                 screen = "SONGS"
                 draw_songs()
+        elif screen == "BRIGHT":
+            screen = "SETTINGS"
+            draw_settings()
+            
+            
 
     last_sw = s
+    if auto_bright and time.ticks_diff(now, last_ldr_ms) > 100:
+        last_ldr_ms = now
+        raw = ldr.read()
+        norm = (raw - 800) /2200
+        if norm < 0:
+            norm = 0
+        if norm > 1:
+            norm = 1
+        target_b = int(20 + ( norm * norm) * 80)
+        smooth_bright = int(smooth_bright + (target_b - smooth_bright) * 0.35)
+        lcd.set_brightness(smooth_bright)
+    elif not auto_bright:
+        lcd.set_brightness(manual_bright)
     time.sleep_ms(2)
-
 
 
             
