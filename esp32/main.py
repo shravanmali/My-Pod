@@ -17,6 +17,12 @@ clk = Pin(4, Pin.IN, Pin.PULL_UP)
 dt = Pin(5, Pin.IN, Pin.PULL_UP)
 sw = Pin(6, Pin.IN, Pin.PULL_UP)
 buzzer = PWM(Pin(7), freq=2000, duty=0)
+btn_vol = Pin(15 , Pin.IN , Pin.PULL_UP)
+btn_seek = Pin(16 ,Pin.IN , Pin.PULL_UP)
+btn_back = Pin(17 , Pin.IN , Pin.PULL_UP)
+song_pos = 40 
+last_back = 1
+last_back_ms = 0
 motor = Pin(8 ,Pin.OUT , value=0)
 Pin(2 , Pin.IN , Pin.PULL_DOWN)
 ldr = ADC(Pin(1))
@@ -87,6 +93,7 @@ screen = "HOME"
 hub_idx = 0
 song_idx = 0
 cur_track = 0
+history =[]
 
 def draw_message(title ,line1 ,line2):
     lcd.fill(BG)
@@ -213,10 +220,41 @@ def draw_now_playing():
     lcd.text(title, 120 - len(title) * 4, 170, WHITE)
     lcd.text(artist, 120 - len(artist) * 4, 188, MUTED)
     lcd.fill_rect(28, 215, 184, 5, TRACK)
-    lcd.fill_rect(28, 215, 80, 5, AMBER)
+    lcd.fill_rect(28, 215, int(184 * song_pos / 100), 5, AMBER)
     lcd.text("VOL" + str(vol) + "%" ,92 ,226 ,AMBER)
     lcd.text("[CLICK: HOME]", 68, 242, MUTED)
     lcd.show()
+
+def draw_popup(label , val):
+    lcd.fill_rect(30 , 224 ,180 ,38 ,CARD)
+    lcd.rect(30 ,224 ,180 ,38 ,AMBER)
+    lcd.text(label + " " + str(val) + "%" , 42 , 232 , WHITE)
+    lcd.fill_rect(42 , 246 , 156 , 6 ,TRACK)
+    lcd.fill_rect(42 ,246 , int(156 * val/100) ,6 ,AMBER)
+    lcd.show()
+
+def go_screen(target, push=True):
+    global screen
+    if push and screen != target:
+        history.append(screen)
+    elif target == "HOME":   
+        history.clear()
+    screen = target
+    if target == "HOME":
+        draw_home()
+    elif target == "SONGS":
+        draw_songs()
+    elif target == "NOW":
+        draw_now_playing()
+    elif target == "FILES":
+        draw_files()
+    elif target == "BT":
+        draw_bt()
+    elif target == "SETTINGS":
+        draw_settings()
+    elif target == "BRIGHT":
+        draw_bright()
+    
 
 draw_home()
 
@@ -229,7 +267,19 @@ while True:
     if c != last_clk and c == 0:
         step = 1 if dt.value() != c else -1
         tick(2200, 6)
-        if screen == "HOME":
+        if btn_vol.value() == 0:
+            vol = max(0 ,min(100 , vol + step * 5))
+            if screen == "NOW":
+                draw_now_playing()
+            else:
+                draw_popup("VOL",vol)
+        elif btn_seek.value() == 0:
+            song_pos = max(0 , min(100 , song_pos + step * 5))
+            if screen == "NOW":
+                draw_now_playing()
+            else:
+                draw_popup("SEEK", song_pos)
+        elif screen == "HOME":
             hub_idx = (hub_idx + step) % len(HUB_ITEMS)
             draw_home()
         elif screen == "SONGS":
@@ -261,41 +311,31 @@ while True:
         tick(2800, 12)
         if screen == "HOME":
             if hub_idx == 0:
-                screen = "SONGS"
-                draw_songs()
+                go_screen("SONGS")
             elif hub_idx == 1:
-                screen = "NOW"
-                draw_now_playing()
+                go_screen("NOW")
             elif hub_idx == 2:
                 cur_track = random.randrange(len(TRACKS))
-                screen ="NOW"
-                draw_now_playing()
+                go_screen("NOW")
             elif hub_idx == 3:
                 file_idx = 1
-                screen = "FILES"
-                draw_files()
+                go_screen("FILES")
             elif hub_idx == 4:
                 bt_idx = 1
-                screen = "BT"
-                draw_bt()
+                go_screen("BT")
             elif hub_idx == 5 :
                 set_idx = 1
-                screen = "SETTINGS"
-                draw_settings()  
+                go_screen("SETTINGS")
         elif screen == "SONGS":
             cur_track = song_idx
-            screen = "NOW"
-            draw_now_playing()
+            go_screen("NOW")
         elif screen == "NOW":
-            screen = "HOME"
-            draw_home()
+            go_screen("HOME", False)
         elif screen == "INFO":
-            screen = "HOME"
-            draw_home()
+            go_screen("HOME",False)
         elif screen == "BT":
             if bt_idx == 0:
-                screen = "HOME"
-                draw_home()
+                go_screen("HOME",False)
             elif bt_idx == 1:
                 bt_on = not bt_on
                 if not bt_on:
@@ -307,15 +347,13 @@ while True:
                 draw_bt()
         elif screen == "SETTINGS":
             if set_idx == 0:
-                screen = "HOME"
-                draw_home()
+                go_screen("HOME",False)
             elif set_idx == 1:
                 auto_bright = not auto_bright
                 draw_settings()
             elif set_idx == 2:
                 if not auto_bright:
-                    screen = "BRIGHT"
-                    draw_bright()
+                    go_screen("BRIGHT")
             elif set_idx == 3:
                 haptics = not haptics
                 draw_settings()
@@ -324,19 +362,32 @@ while True:
                 draw_settings()
         elif screen == "FILES":
             if file_idx == 0:
-                screen = "HOME"
-                draw_home()
+                go_screen("HOME",False)
+
             else:
                 song_idx = 0
-                screen = "SONGS"
-                draw_songs()
+                go_screen("SONGS")
         elif screen == "BRIGHT":
-            screen = "SETTINGS"
-            draw_settings()
+            go_screen(history.pop() if history else "SETTINGS" , False)
             
             
 
     last_sw = s
+    b = btn_back.value()
+    if b == 0 and last_back == 1:
+        diff_ms = time.ticks_diff(now , last_back_ms)
+        if diff_ms > 180:
+            tick(2600 , 10)
+            if diff_ms <= 450:
+                go_screen("HOME", False)
+
+            else:
+                if history:
+                    go_screen(history.pop() , False)
+                elif screen != "HOME":
+                    go_screen("HOME",False)
+            last_back_ms = now
+    last_back = b
     if auto_bright and time.ticks_diff(now, last_ldr_ms) > 100:
         last_ldr_ms = now
         raw = ldr.read()
