@@ -1,32 +1,48 @@
-# mypod - Bill of Materials (BOM)
+# My-Pod — Bill of Materials (BOM)
 
-### Phase 1: Prototype Electronics & Chassis ($15 Hardware Grant)
-
-| Component | Quantity | Price (INR) | Source | Purpose |
-|---|---|---|---|---|
-| Waveshare 1.69" LCD (ST7789, 240x280 IPS) | 1 | ₹869.00 | Robu.in | Main color display |
-| KY-040 360-Degree Rotary Encoder Module | 1 | ₹49.00 | Robu.in | Scroll wheel & center click |
-| Potentiometer Knob Cap (Black) | 1 | ₹19.00 | Robu.in | Dial thumb grip |
-| TP4056 1A USB-C Charger with Protection | 2 | ₹38.00 | Robu.in | Li-Po battery charging & safety |
-| ERM Coin Vibration Motor (1027) | 1 | ₹64.00 | Robu.in | Haptic click feedback |
-| 15mm Piezo Buzzer | 1 | ₹19.00 | Robu.in | Acoustic tick feedback |
-| 5mm LDR Light Sensors (Pack of 10) | 1 | ₹39.00 | Robu.in | Auto screen brightness |
-| 1P3T Slide Switch | 2 | ₹22.00 | Robu.in | Power toggle / Hold switch |
-| Male-to-Female Jumper Wires (40 pcs) | 1 | ₹49.00 | Robu.in | Breadboard & module wiring |
-| 170-Point Mini Breadboard | 1 | ₹19.00 | Robu.in | Compact prototyping dock |
-| YIHUA 30W Soldering Iron Tip | 1 | ₹80.00 | Robu.in | Soldering tool upkeep |
-| 10-Wire Male-to-Female Jumper Wires | 1 | ₹13.00 | Robu.in | Extra wiring lines |
-| 2.1mm MDF Board Sheets (6x6 inch, 6 pcs) | 1 | ₹101.00 | Meesho | Layered wooden iPod body |
-
-**Phase 1 Total:** ~₹1,381 INR ($15.00 USD)
+Custom **ESP32-S3-WROOM-1 (N16R8)** portable music player (`44 × 82 mm` 2-layer PCB, `48 × 87 × 19 mm` enclosure).
 
 ---
 
-### Phase 2: Compute Core & Audio (Planned / Next Grant)
+## 1. Parts to Order
 
-| Component | Estimated Price | Purpose |
-|---|---|---|
-| Raspberry Pi Zero 2 W | ~₹1,600 | Quad-core 64-bit Linux compute core with Bluetooth |
-| PCM5102 I2S DAC Module | ~₹269 | 32-bit high-res wired headphone audio |
-| 3.7V 2000mAh Li-Po Battery | ~₹350 | All-day battery power |
-| Custom Carrier PCB (KiCad) | ~$20 (Hack Club PCB grant) | Clean unified motherboard |
+| Part / Item | Qty | Vendor / Source | Est. Unit | Est. Total (USD) | Notes |
+| :--- | :---: | :--- | :---: | :---: | :--- |
+| **JLCPCB Economic PCBA** (5× Bare + 2× Top-Side SMD Assembled + Shipping) | 1 order | [JLCPCB](https://jlcpcb.com) | \$48.00 | **\$48.00** | Includes `PCM5102APWR`, `TP4056`, `AP2112K-3.3`, `USB-C` (`C165948`), `MicroSD` (`DM3AT-SF-PEJM5`), `AO3401A`, `MMBT3904`/`MMBT2222A`, `SS34`, `1N4148WS`, LEDs, `0603` R/C |
+| **`ESP32-S3-WROOM-1-N16R8`** (Bare Module, 16MB Flash + 8MB PSRAM) | 2 | Robu.in | \$5.00 | **\$10.00** | Hand-soldered onto `U3` (`1.27 mm` castellated pads) |
+| **`KCX-BT003-V1.1`** Bluetooth Audio Transmitter (TX) | 1 | [ElectronicsComp](https://www.electronicscomp.com/bluetooth-audio-transmitter-module-kcx-bt003-v1.1) | ~\$3.50 | **~\$3.50** | ₹280; UART `AT+SCAN` + stereo TX |
+| **`INMP441`** I2S MEMS Microphone Module | 1 | Robu.in / ElectronicsComp | ~\$1.60 | **~\$1.60** | For local JioFiber SIP calling (`Aura-v0`) |
+| **`3.7V 1300mAh`** LiPo Battery (`30 × 40 mm`, JST-PH 2.0) | 2 | Robu.in / ElectronicsComp | ~\$5.00 | **~\$10.00** | Wired in parallel (`1S2P` = `2600mAh`) on back |
+| **3.5mm Audio Jack (`PJ320D`), 7× `6×6mm` Tactile Buttons, 1× 4-Leg Slide Switch, JST-PH & Pin Headers** | 1 set | Robu.in / ElectronicsComp | ~\$3.50 | **~\$3.50** | Hand-soldered THT controls & connectors |
+| **2.1mm MDF Enclosure Sheets + M2 Screws / Standoffs** | 1 set | Local / Hardware Store | ~\$4.00 | **~\$4.00** | Layered pocket enclosure (`48 × 87 × 19 mm`) |
+| **Estimated Order Total** | | | | **~\$80.60** | |
+
+---
+
+## 2. Parts Already on Desk (\$0)
+
+| Part / Item | Qty | Notes |
+| :--- | :---: | :--- |
+| **Waveshare 1.69" 240×280 ST7789V2 IPS Display** | 1 | Mounted horizontally (`280×240`) on 4× M2 holes (`32 × 25 mm`) |
+| **`EC11` Rotary Encoder** | 1 | Modded (detent removed) for smooth zero-click spin + push select |
+| **`1027` Coin Vibration Motor** | 1 | Driven from `VBAT` via NPN transistor + `1N4148WS` flyback |
+| **Piezo Buzzer** | 1 | Click audio feedback |
+| **`5mm` LDR Sensor** | 1 | Auto-brightness divider on `IO2` |
+| **microSD Card** | 1 | Music storage (`FAT32`) |
+
+---
+
+## 3. Optional Future Upgrade (`QI_PAD` Reserved on PCB)
+
+| Part / Item | Qty | Vendor / Source | Est. Total (USD) | Notes |
+| :--- | :---: | :--- | :---: | :--- |
+| **5V 2A Wireless Charging Coil Pair** (12V TX + 5V RX) | 1 | Robu.in (`R271735`) | ~\$7.00 (₹579) | Solders onto reserved `QI_PAD` (`J2`) later |
+
+---
+
+## Fabrication Files
+- [mypod_gerbers.zip](hardware/mypod_pcb/jlcpcb/mypod_gerbers.zip)
+- [jlcpcb_bom.csv](hardware/mypod_pcb/jlcpcb/jlcpcb_bom.csv)
+- [jlcpcb_cpl.csv](hardware/mypod_pcb/jlcpcb/jlcpcb_cpl.csv)
+- [mypod_schematic.pdf](hardware/mypod_pcb/jlcpcb/mypod_schematic.pdf)
+- [mypod_pcb.pdf](hardware/mypod_pcb/jlcpcb/mypod_pcb.pdf)
