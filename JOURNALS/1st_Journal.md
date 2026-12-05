@@ -16,7 +16,7 @@ Today I have build an fill working UI (with demo data) on the wave share display
 the rotary navagation is done 
 
 
-I willl start building on is as soon as its in my hand (after shiping is milestone and getting the hardware grant) 
+I will start building on is as soon as its in my hand (after shiping is milestone and getting the hardware grant) 
 
 In this milestone i will fully make it interactive with -
 haptics (vibration)
@@ -25,8 +25,16 @@ and auto brightness (through ldr sensor )
 4 navigation buttons with the rotary wheel
 3 bazel buttons for more functionalities
 
+Why I swiched from Raspberry Pi Zero 2 W to bare ESP32-S3-WROOM-1-N16R8:
+Pi Zero 2 W / Zero W were out of stock in India and Radxa Zero 3W was ~₹6,000.
+Bare ESP32-S3 gives <1s instant boot, 14–35+ hr battery on 2× 1300mAh parallel LiPos, native USB-C programming, and built-in ADC for the LDR and battery monitor.
+
+I builded and uploaded the all pcb schematic and gerbers files including for JLCpcb 
+
+Also created the 3d render for the case I know it is not the best but I tried my best as I am new to it .
 
 
-I have writthen the journal so it jets easy to track the progress and next goal 
+
+I have written the journal so it jets easy to track the progress and next goal 
 
 So far it fun to work with.
