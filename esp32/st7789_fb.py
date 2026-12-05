@@ -8,7 +8,7 @@ def rgb565(r, g, b):
     return ((c & 0xFF)<< 8) | (c >> 8 )
 
 class ST7789(framebuf.FrameBuffer) :
-    def __init__(self , width = 240 , height = 280):
+    def __init__(self , width = 280 , height = 240):
         self.width = width
         self.height = height
         self.buf = bytearray(width * height * 2)
@@ -40,15 +40,15 @@ class ST7789(framebuf.FrameBuffer) :
 
         self.cmd(0x11)
         time.sleep_ms(120)
-        self.cmd(0x36, b"\x00")
+        self.cmd(0x36, b"\x60")
         self.cmd(0x3A, b"\x55")
         self.cmd(0x21)
         self.cmd(0x29)
 
     def show(self):
-        self.cmd(0x2A, bytes([0, 0, 0, self.width - 1]))
-        y0, y1 = 20, 20 + self.height - 1
-        self.cmd(0x2B, bytes([y0 >> 8, y0 & 0xFF, y1 >> 8, y1 & 0xFF]))
+        x0 , x1 = 20 ,20 + self.width - 1
+        self.cmd(0x2A , bytes([x0 >> 8 , x0 & 0xFF , x1 >> 8 , x1 & 0xFF]))
+        self.cmd(0x2B, bytes([0, 0, 0,self.height - 1]))
         self.cs(0)
         self.dc(0)
         self.spi.write(b"\x2C")

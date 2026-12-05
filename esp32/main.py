@@ -4,7 +4,7 @@ import math
 import time
 from st7789_fb import ST7789 , rgb565
 
-lcd = ST7789(240 , 280)
+lcd = ST7789(280 , 240)
 
 BG = rgb565(0 , 0, 0)
 AMBER = rgb565(255 , 159 , 10)
@@ -97,28 +97,28 @@ history =[]
 
 def draw_message(title ,line1 ,line2):
     lcd.fill(BG)
-    lcd.hline(0 ,22,240,TRACK)
+    lcd.hline(0 ,22,280,TRACK)
     lcd.text(title,26,30,AMBER)
     lcd.text(line1,20,90,WHITE)
     lcd.text(line2 ,20,115,MUTED)
-    lcd.text("[CLICK: HOME]",68 , 242 ,MUTED)
+    lcd.text("[CLICK: HOME]",88 , 212 ,MUTED)
     lcd.show()
     
 def draw_list(title , rows , sel_idx):
     lcd.fill(BG)
-    lcd.hline(0, 22 , 240 , TRACK)
-    lcd.text(title,26 ,30, AMBER)
-    y = 54
+    lcd.hline(0, 22 ,280 , TRACK)
+    lcd.text(title,26 ,26, AMBER)
+    y = 44
     for i , (name , val) in enumerate(rows):
         sel = (i == sel_idx)
         if sel:
-            lcd.fill_rect(12 , y ,216,28 ,AMBER)
-            lcd.text(name, 20, y + 4, BG)
-            lcd.text(val, 20, y + 16, BG)
+            lcd.fill_rect(12 , y ,256,26 ,AMBER)
+            lcd.text(name, 20, y + 3, BG)
+            lcd.text(val, 20, y + 15, BG)
         else:
-            lcd.text(name , 20 ,y + 4,WHITE)
-            lcd.text(val , 20 ,y + 16,MUTED)
-        y += 32
+            lcd.text(name , 20 ,y + 3,WHITE)
+            lcd.text(val , 20 ,y + 15,MUTED)
+        y += 29
     lcd.show()
 def draw_bt():
     rows =[]
@@ -147,19 +147,19 @@ def draw_settings():
 
 def draw_bright():
     lcd.fill(BG)
-    lcd.hline(0 ,22 ,240 ,TRACK)
-    lcd.text("Brightness",80 , 40 ,AMBER)
+    lcd.hline(0 ,22 ,280 ,TRACK)
+    lcd.text("Brightness",100 , 40 ,AMBER)
     pct = str(manual_bright) + "%"
-    lcd.text(pct , 120 - len(pct) * 4, 95 , WHITE )
+    lcd.text(pct , 140 - len(pct) * 4, 95 , WHITE )
     draw_circle(lcd , 34 , 140 , 12 , TRACK , True)
-    draw_circle(lcd , 206 , 140 , 12, TRACK , True)
-    lcd.fill_rect(34 , 128 , 172 ,25 , TRACK)
-    fill_w = int(172 * manual_bright / 100)
+    draw_circle(lcd , 246 , 140 , 12, TRACK , True)
+    lcd.fill_rect(34 , 128 , 212 ,25 , TRACK)
+    fill_w = int(212 * manual_bright / 100)
     if fill_w > 0:
         draw_circle(lcd , 34 , 140 ,12 , AMBER , True)
         lcd.fill_rect(34 , 128 , fill_w , 25, AMBER )
         draw_circle(lcd , 34 + fill_w , 140 , 12, AMBER , True)
-    lcd.text("[CLICK: DONE]",68 ,220, MUTED)
+    lcd.text("[CLICK: DONE]",88 ,206, MUTED)
     lcd.show()
 
 def draw_files():
@@ -167,11 +167,11 @@ def draw_files():
 
 def draw_home():
     lcd.fill(BG)
-    lcd.hline(0, 22, 240, TRACK)
+    lcd.hline(0, 22, 280, TRACK)
     lcd.text("12:45", 16, 8, MUTED)
-    lcd.text("MY-POD", 96, 8, AMBER)
+    lcd.text("MY-POD",116, 8, AMBER)
 
-    cx, cy, orbit_r = 120, 148, 80
+    cx, cy, orbit_r = 140, 130, 72
     draw_circle(lcd, cx, cy, orbit_r, TRACK, False)
     for i, (title, ch) in enumerate(HUB_ITEMS):
         ang = i * (2 * math.pi / 6) - (math.pi / 2)
@@ -194,43 +194,43 @@ def draw_home():
 
 def draw_songs():
     lcd.fill(BG)
-    lcd.hline(0 , 22, 240 , TRACK)
-    lcd.text("TRACKS" ,26 , 30 , AMBER)
-    y = 54
+    lcd.hline(0 , 22, 280 , TRACK)
+    lcd.text("TRACKS" ,26 , 26 , AMBER)
+    y = 44
     for i , (title , artist) in enumerate(TRACKS):
         sel = (i == song_idx)
         if sel :
-            lcd.fill_rect(12 , y , 216,28 , AMBER)
-            lcd.text(title,20 , y+ 4 ,BG)
-            lcd.text(artist,20 , y+ 16 , BG )
+            lcd.fill_rect(12 , y , 256,26 , AMBER)
+            lcd.text(title,20 , y+ 3 ,BG)
+            lcd.text(artist,20 , y+ 15 , BG )
         else:
-            lcd.text(title,20,y+ 4 ,WHITE)
-            lcd.text(artist,20,y+ 16 ,MUTED)
-        y += 32
+            lcd.text(title,20,y+ 3 ,WHITE)
+            lcd.text(artist,20,y+ 15 ,MUTED)
+        y += 29
     lcd.show() 
 
 def draw_now_playing():
     lcd.fill(BG)
-    lcd.hline(0,22,240,TRACK)
-    lcd.text("NOW PLAYING",76 , 30 ,AMBER)
-    draw_circle(lcd , 120 , 108 , 42 ,CARD , True)
-    draw_circle(lcd , 120 , 108 , 42 ,TRACK , False)
-    draw_circle(lcd , 120 , 108 , 10 ,AMBER , True)
+    lcd.hline(0,22,280,TRACK)
+    lcd.text("NOW PLAYING",96 , 28 ,AMBER)
+    draw_circle(lcd , 140 , 96 , 36 ,CARD , True)
+    draw_circle(lcd , 140 , 96 , 36 ,TRACK , False)
+    draw_circle(lcd , 140 , 96 , 10 ,AMBER , True)
     title, artist = TRACKS[cur_track]
-    lcd.text(title, 120 - len(title) * 4, 170, WHITE)
-    lcd.text(artist, 120 - len(artist) * 4, 188, MUTED)
-    lcd.fill_rect(28, 215, 184, 5, TRACK)
-    lcd.fill_rect(28, 215, int(184 * song_pos / 100), 5, AMBER)
-    lcd.text("VOL" + str(vol) + "%" ,92 ,226 ,AMBER)
-    lcd.text("[CLICK: HOME]", 68, 242, MUTED)
+    lcd.text(title, 140 - len(title) * 4, 146, WHITE)
+    lcd.text(artist, 140 - len(artist) * 4, 162, MUTED)
+    lcd.fill_rect(32, 184, 216, 5, TRACK)
+    lcd.fill_rect(32, 184, int(216 * song_pos / 100), 5, AMBER)
+    lcd.text("VOL" + str(vol) + "%" ,112 ,198 ,AMBER)
+    lcd.text("[CLICK: HOME]", 88, 216, MUTED)
     lcd.show()
 
 def draw_popup(label , val):
-    lcd.fill_rect(30 , 224 ,180 ,38 ,CARD)
-    lcd.rect(30 ,224 ,180 ,38 ,AMBER)
-    lcd.text(label + " " + str(val) + "%" , 42 , 232 , WHITE)
-    lcd.fill_rect(42 , 246 , 156 , 6 ,TRACK)
-    lcd.fill_rect(42 ,246 , int(156 * val/100) ,6 ,AMBER)
+    lcd.fill_rect(50 , 192 ,180 ,38 ,CARD)
+    lcd.rect(50 ,192 ,180 ,38 ,AMBER)
+    lcd.text(label + " " + str(val) + "%" , 62 , 200 , WHITE)
+    lcd.fill_rect(62 , 214 , 156 , 6 ,TRACK)
+    lcd.fill_rect(62 ,214 , int(156 * val/100) ,6 ,AMBER)
     lcd.show()
 
 def go_screen(target, push=True):

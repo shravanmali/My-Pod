@@ -29,10 +29,10 @@ Hi! I'm Shravan Mali, an 18-year-old student and maker from India. This is My-Po
 | :---: | :---: |
 | ![My-Pod PCB Front](front%20.png) | ![My-Pod PCB Back](back.png) |
 
-- **MDF / 3D Enclosure CAD (`48 × 87 × 19 mm`):**
+- **MDF / 3D Enclosure CAD (`48 × 87 × 19 mm`):** [My-Pod_case.step](My-Pod_case.step) • **PCB 3D STEP:** [mypod_pcb.step](hardware/mypod_pcb/jlcpcb/mypod_pcb.step)
 
 ![My-Pod 3D Case Render](case_render.jpg)
-- **Prototype Demo Video:** `<!-- TODO: Add demo video link here -->`
+- **Prototype Demo Video:** [Watch on YouTube](https://youtube.com/shorts/Eq0W24e-GCE?si=M--zrwWdjxrdrA8l)
 
 ## Project Roadmap
 1. **Virtual UI & Simulator:** Build and test the 240x280 screen UI and rotary menu navigation in Python.
