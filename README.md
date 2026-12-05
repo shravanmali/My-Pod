@@ -29,7 +29,9 @@ Hi! I'm Shravan Mali, an 18-year-old student and maker from India. This is My-Po
 | :---: | :---: |
 | ![My-Pod PCB Front](front%20.png) | ![My-Pod PCB Back](back.png) |
 
-- **MDF / 3D Enclosure CAD:** `<!-- TODO: Add enclosure CAD / render link here -->`
+- **MDF / 3D Enclosure CAD (`48 × 87 × 19 mm`):**
+
+![My-Pod 3D Case Render](case_render.jpg)
 - **Prototype Demo Video:** `<!-- TODO: Add demo video link here -->`
 
 ## Project Roadmap
